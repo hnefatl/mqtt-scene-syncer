@@ -15,8 +15,10 @@ pub struct Group {
 /// A `scene_add` payload as described by https://www.zigbee2mqtt.io/guide/usage/scenes.html#scene-add
 /// This doubles as the input config.
 pub struct Scene {
-    #[serde(rename(serialize = "ID"))]
-    pub id: u16,
+    #[serde(rename(serialize = "ID"), default, serialize_with = "serialise_id")]
+    /// The scene ID. This can be omitted when deserialising (defaults to None), but
+    /// must be set to Some when serialising (since it's expected by the lights).
+    pub id: Option<u16>,
     pub name: String,
     #[serde(default = "default_transition")]
     pub transition: f32,
@@ -28,6 +30,15 @@ pub struct Scene {
 
 const fn default_transition() -> f32 {
     0.5
+}
+
+fn serialise_id<S: serde::Serializer>(v: &Option<u16>, s: S) -> Result<S::Ok, S::Error> {
+    match v {
+        Some(v) => v.serialize(s),
+        None => Err(serde::ser::Error::custom(
+            "Serialising empty ID, should've been populated: programmer error?",
+        )),
+    }
 }
 
 #[derive(Deserialize, Serialize, Debug)]

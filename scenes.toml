@@ -1,7 +1,6 @@
 [[group]]
 name = "living_room_lights"
     [[group.scene]]
-    id = 0
     name = "bright"
     brightness = 254
     [group.scene.color]
@@ -9,7 +8,6 @@ name = "living_room_lights"
     y = 0.4067
 
     [[group.scene]]
-    id = 1
     name = "dim"
     brightness = 50
     [group.scene.color]
@@ -19,7 +17,6 @@ name = "living_room_lights"
 [[group]]
 name = "bedroom_lights"
     [[group.scene]]
-    id = 0
     name = "bright"
     brightness = 254
     [group.scene.color]
@@ -27,7 +24,6 @@ name = "bedroom_lights"
     y = 0.4067
 
     [[group.scene]]
-    id = 1
     name = "dim"
     brightness = 50
     [group.scene.color]
@@ -35,7 +31,6 @@ name = "bedroom_lights"
     y = 0.366
 
     [[group.scene]]
-    id = 2
     name = "bright_slow"
     brightness = 254
     transition = 20

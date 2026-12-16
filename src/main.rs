@@ -1,4 +1,4 @@
-use std::{sync::LazyLock, time::Duration};
+use std::{collections::HashSet, sync::LazyLock, time::Duration};
 
 use log::{error, info};
 use rumqttc::{AsyncClient, Event, Incoming, MqttOptions, Outgoing, QoS};
@@ -64,7 +64,22 @@ async fn _main() -> anyhow::Result<()> {
         sync_publish(&topic, wipe_payload).await?;
         tokio::time::sleep(Duration::from_secs(1)).await;
 
-        for scene in group.scenes {
+        let mut used_scene_ids = HashSet::new();
+        for scene in &group.scenes {
+            if let Some(id) = scene.id {
+                used_scene_ids.insert(id);
+            }
+        }
+
+        let mut default_scene_id = 0;
+        for mut scene in group.scenes {
+            if scene.id.is_none() {
+                while used_scene_ids.contains(&default_scene_id) {
+                    default_scene_id += 1;
+                }
+                scene.id = Some(default_scene_id);
+                used_scene_ids.insert(default_scene_id);
+            }
             let command = SceneAddCommand { scene };
             let payload = serde_json::to_string(&command)?;
             sync_publish(&topic, &payload).await?;
