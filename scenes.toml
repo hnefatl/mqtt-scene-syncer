@@ -37,3 +37,51 @@ name = "bedroom_lights"
     [group.scene.color]
     x = 0.445
     y = 0.4067
+
+[[group]]
+name = "kitchen_lights"
+    [[group.scene]]
+    name = "bright"
+    brightness = 254
+    [group.scene.color]
+    x = 0.445
+    y = 0.4067
+
+    [[group.scene]]
+    name = "dim"
+    brightness = 50
+    [group.scene.color]
+    x = 0.599
+    y = 0.366
+
+[[group]]
+name = "entrance_lights"
+    [[group.scene]]
+    name = "bright"
+    brightness = 254
+    [group.scene.color]
+    x = 0.445
+    y = 0.4067
+
+    [[group.scene]]
+    name = "dim"
+    brightness = 50
+    [group.scene.color]
+    x = 0.599
+    y = 0.366
+
+[[group]]
+name = "office_lights"
+    [[group.scene]]
+    name = "bright"
+    brightness = 254
+    [group.scene.color]
+    x = 0.445
+    y = 0.4067
+
+    [[group.scene]]
+    name = "dim"
+    brightness = 50
+    [group.scene.color]
+    x = 0.599
+    y = 0.366
