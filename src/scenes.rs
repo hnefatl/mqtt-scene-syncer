@@ -42,11 +42,9 @@ impl Default for OnOff {
 }
 
 #[derive(Deserialize, Serialize, Debug)]
-#[serde(untagged)]
-pub enum Colour {
-    HSV { hue: u8, saturation: u8 },
-    XY { x: f32, y: f32 },
-    Hex(String),
+pub struct Colour {
+    x: f32,
+    y: f32,
 }
 
 #[derive(Serialize, Debug)]
