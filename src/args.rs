@@ -7,6 +7,9 @@ use std::{io::ErrorKind, path::Path};
     after_help = "Values can be provided as environment variables on the command line or in args.toml."
 )]
 pub struct Args {
+    #[arg(long, env="DRY_RUN")]
+    pub dry_run: bool,
+
     #[arg(long, env = "HOST")]
     pub host: String,
     #[arg(long, env = "PORT")]
