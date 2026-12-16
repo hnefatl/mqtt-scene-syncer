@@ -18,12 +18,16 @@ pub struct Scene {
     #[serde(rename(serialize = "ID"))]
     pub id: u16,
     pub name: String,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub transition: Option<u16>,
+    #[serde(default = "default_transition")]
+    pub transition: f32,
     #[serde(default)]
     pub state: OnOff,
     pub brightness: u8,
     pub color: Colour,
+}
+
+const fn default_transition() -> f32 {
+    0.5
 }
 
 #[derive(Deserialize, Serialize, Debug)]
