@@ -15,7 +15,7 @@ pub struct Group {
 /// A `scene_add` payload as described by https://www.zigbee2mqtt.io/guide/usage/scenes.html#scene-add
 /// This doubles as the input config.
 pub struct Scene {
-    #[serde(rename(serialize="ID"))]
+    #[serde(rename(serialize = "ID"))]
     pub id: u16,
     pub name: String,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -48,6 +48,6 @@ pub enum Colour {
 #[derive(Serialize, Debug)]
 /// A `scene_add` command as described by https://www.zigbee2mqtt.io/guide/usage/scenes.html.
 pub struct SceneAddCommand {
-    #[serde(rename(serialize="scene_add"))]
-    pub scene: Scene
+    #[serde(rename(serialize = "scene_add"))]
+    pub scene: Scene,
 }

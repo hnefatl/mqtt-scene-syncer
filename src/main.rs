@@ -1,5 +1,6 @@
-use std::time::Duration;
+use std::{sync::LazyLock, time::Duration};
 
+use log::{error, info};
 use rumqttc::{AsyncClient, Event, Incoming, MqttOptions, Outgoing, QoS};
 
 mod args;
@@ -10,21 +11,29 @@ use scenes::{SceneAddCommand, ScenesFile};
 const ARGS_FILE: &'static str = "args.toml";
 const SCENES_FILE: &'static str = "scenes.toml";
 
+const ARGS: LazyLock<Args> = LazyLock::new(|| match Args::parse_with_file_defaults(ARGS_FILE) {
+    Ok(args) => return args,
+    Err(e) => {
+        println!("{}", e);
+        panic!("{}", e);
+    }
+});
+
 type PublishID = u16;
 
 #[tokio::main]
 async fn main() {
+    env_logger::init_from_env(env_logger::Env::new().default_filter_or("INFO"));
     if let Err(e) = _main().await {
-        println!("Error: {}", e)
+        error!("Error: {}", e);
     }
 }
 
 async fn _main() -> anyhow::Result<()> {
-    let args = Args::parse_with_file_defaults(ARGS_FILE)?;
     let scene_file: ScenesFile = toml::from_str(&std::fs::read_to_string(SCENES_FILE)?)?;
 
-    let mut options = MqttOptions::new("mqtt-scene-syncer", args.host, args.port);
-    options.set_credentials(args.username, args.password);
+    let mut options = MqttOptions::new("mqtt-scene-syncer", &ARGS.host, ARGS.port);
+    options.set_credentials(&ARGS.username, &ARGS.password);
     let (client, mut event_loop) = AsyncClient::new(options, 256);
 
     // To receive error messages?
@@ -34,7 +43,7 @@ async fn _main() -> anyhow::Result<()> {
         .await?;
 
     let mut sync_publish = async |topic: &str, payload: &str| -> anyhow::Result<()> {
-        if args.dry_run {
+        if ARGS.dry_run {
             println!("[dry run] Sending {}: {}", topic, payload);
             return Ok(());
         }
@@ -47,6 +56,7 @@ async fn _main() -> anyhow::Result<()> {
         Ok(())
     };
 
+    // TODO: this is kinda racy, would ideally listen for responses to confirm committed rather than sleeping.
     for group in scene_file.groups {
         let topic = format!("zigbee2mqtt/{}/set", group.name);
 
@@ -71,9 +81,7 @@ async fn pump_until_publish(
     event_loop: &mut rumqttc::EventLoop,
 ) -> Result<PublishID, rumqttc::ConnectionError> {
     loop {
-        let e = event_loop.poll().await?;
-        println!("{:?}", e);
-        if let Event::Outgoing(Outgoing::Publish(id)) = e {
+        if let Event::Outgoing(Outgoing::Publish(id)) = log_mqtt(event_loop.poll().await?) {
             return Ok(id);
         }
     }
@@ -85,12 +93,17 @@ async fn pump_until_ack(
     id: PublishID,
 ) -> Result<(), rumqttc::ConnectionError> {
     loop {
-        let e = event_loop.poll().await?;
-        println!("{:?}", e);
-        if let Event::Incoming(Incoming::PubAck(ack)) = e
+        if let Event::Incoming(Incoming::PubAck(ack)) = log_mqtt(event_loop.poll().await?)
             && ack.pkid == id
         {
             return Ok(());
         }
     }
+}
+
+fn log_mqtt<V: std::fmt::Debug>(v: V) -> V {
+    if ARGS.log_mqtt {
+        info!("{:?}", v)
+    }
+    v
 }
