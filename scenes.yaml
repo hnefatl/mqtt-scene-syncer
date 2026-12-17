@@ -1,0 +1,71 @@
+group:
+  - name: living_room_lights
+    scene:
+      - name: bright
+        brightness: 254
+        color:
+          x: 0.445
+          y: 0.4067
+      - name: dim
+        brightness: 50
+        color:
+          x: 0.599
+          y: 0.366
+
+  - name: bedroom_lights
+    scene:
+      - name: bright
+        brightness: 254
+        color:
+          x: 0.445
+          y: 0.4067
+      - name: dim
+        brightness: 50
+        color:
+          x: 0.599
+          y: 0.366
+      - name: bright_slow
+        brightness: 254
+        transition: 20
+        color:
+          x: 0.445
+          y: 0.4067
+
+  - name: kitchen_lights
+    scene:
+      - name: bright
+        brightness: 254
+        color:
+          x: 0.445
+          y: 0.4067
+      - name: dim
+        brightness: 50
+        color:
+          x: 0.599
+          y: 0.366
+
+  - name: entrance_lights
+    scene:
+      - name: bright
+        brightness: 254
+        color:
+          x: 0.445
+          y: 0.4067
+      - name: dim
+        brightness: 50
+        color:
+          x: 0.599
+          y: 0.366
+
+  - name: office_lights
+    scene:
+      - name: bright
+        brightness: 254
+        color:
+          x: 0.445
+          y: 0.4067
+      - name: dim
+        brightness: 50
+        color:
+          x: 0.599
+          y: 0.366

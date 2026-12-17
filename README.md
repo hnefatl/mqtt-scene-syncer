@@ -10,33 +10,31 @@ Unfortunately it looks like reading the scene data off the bulbs requires some c
 
 ## How
 
-1.  Express scenes as TOML:
+1.  Express scenes as YAML (`scenes.yaml`):
 
-    ```toml
-    [[group]]
-    name = "living_room_lights"
-        [[group.scene]]
-        name = "bright"
-        brightness = 254
-        [group.scene.color]
-        x = 0.445
-        y = 0.4067
-   
-        [[group.scene]]
-        name = "dim"
-        brightness = 50
-        [group.scene.color]
-        x = 0.599
-        y = 0.366
+    ```yaml
+    group:
+      - name: living_room_lights
+        scene:
+          - name: bright
+            brightness: 254
+            color:
+              x: 0.445
+              y: 0.4067
+          - name: dim
+            brightness: 50
+            color:
+              x: 0.599
+              y: 0.366
     ```
 
-1.  Provide arguments using any combination of flags (`--host=warthog.local`), environment variables(`HOST=warthog.local`), or config file:
+1.  Provide arguments using any combination of flags (`--host=warthog.local`), environment variables(`HOST=warthog.local`), or config file (`args.yaml` in the working directory):
 
-    ```toml
-    host = "warthog.local"
-    port = 1883
-    username = "bms"
-    password-file = "secrets/password"
+    ```yaml
+    host: warthog.local
+    port: 1883
+    username: bms
+    password-file: secrets/password
     ```
 
     See [`args.rs`](/src/args.rs) for the available arguments.

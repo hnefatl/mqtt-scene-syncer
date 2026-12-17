@@ -1,4 +1,6 @@
+use anyhow::bail;
 pub use clap::Parser;
+use serde_yaml_ng::Value;
 use std::{io::ErrorKind, path::Path};
 
 #[derive(Parser, Debug, serde::Deserialize)]
@@ -29,7 +31,7 @@ impl Args {
     /// to environment variables.
     pub fn parse_with_file_defaults<P: AsRef<Path>>(path: P) -> anyhow::Result<Args> {
         match std::fs::read_to_string(path) {
-            Ok(contents) => set_env_vars(toml::from_str(&contents)?),
+            Ok(contents) => set_env_vars(serde_yaml_ng::from_str(&contents)?)?,
             Err(e) if e.kind() == ErrorKind::NotFound => {}
             Err(e) => Err(e)?,
         };
@@ -44,13 +46,22 @@ fn parse_file_contents(value: &str) -> Result<String, clap::Error> {
     }
 }
 
-fn set_env_vars(table: toml::Table) {
-    for (key, value) in table {
+fn set_env_vars(yaml: serde_yaml_ng::Value) -> anyhow::Result<()> {
+    let Value::Mapping(x) = yaml else {
+        bail!("Requires Mapping, got: {:?}", yaml);
+    };
+    for (key, value) in x {
+        let Value::String(key) = key else {
+            bail!("Requires String, got: {:?}", key);
+        };
         let key = key.to_uppercase().replace("-", "_");
         let value = match value {
-            toml::Value::String(s) => s,
-            v => v.to_string(),
+            Value::String(s) => s,
+            Value::Bool(b) => b.to_string(),
+            Value::Number(n) => n.to_string(),
+            v => bail!("Unexpected type: {:?}", v),
         };
         unsafe { std::env::set_var(key, value.to_string()) }
     }
+    Ok(())
 }

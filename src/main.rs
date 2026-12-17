@@ -8,8 +8,8 @@ use args::*;
 mod scenes;
 use scenes::{SceneAddCommand, ScenesFile};
 
-const ARGS_FILE: &'static str = "args.toml";
-const SCENES_FILE: &'static str = "scenes.toml";
+const ARGS_FILE: &'static str = "args.yaml";
+const SCENES_FILE: &'static str = "scenes.yaml";
 
 const ARGS: LazyLock<Args> = LazyLock::new(|| match Args::parse_with_file_defaults(ARGS_FILE) {
     Ok(args) => return args,
@@ -30,7 +30,7 @@ async fn main() {
 }
 
 async fn _main() -> anyhow::Result<()> {
-    let scene_file: ScenesFile = toml::from_str(&std::fs::read_to_string(SCENES_FILE)?)?;
+    let scene_file: ScenesFile = serde_yaml_ng::from_str(&std::fs::read_to_string(SCENES_FILE)?)?;
 
     let mut options = MqttOptions::new("mqtt-scene-syncer", &ARGS.host, ARGS.port);
     options.set_credentials(&ARGS.username, &ARGS.password);
