@@ -11,6 +11,12 @@ pub struct Group {
     #[serde(alias = "scene")]
     pub scenes: Vec<Scene>,
 }
+impl Group {
+    pub fn zigbee_topic_set(&self) -> String {
+        format!("zigbee2mqtt/{}/set", self.name)
+    }
+}
+
 #[derive(Deserialize, Serialize, Debug)]
 /// A `scene_add` payload as described by https://www.zigbee2mqtt.io/guide/usage/scenes.html#scene-add
 /// This doubles as the input config.

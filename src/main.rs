@@ -56,14 +56,15 @@ async fn _main() -> anyhow::Result<()> {
         Ok(())
     };
 
-    // TODO: this is kinda racy, would ideally listen for responses to confirm committed rather than sleeping.
-    for group in scene_file.groups {
-        let topic = format!("zigbee2mqtt/{}/set", group.name);
-
+    // This is racy, but can't find a way to confirm end device received message, only broker.
+    for group in &scene_file.groups {
         let wipe_payload = "{\"scene_remove_all\": \"\"}";
-        sync_publish(&topic, wipe_payload).await?;
+        sync_publish(&group.zigbee_topic_set(), wipe_payload).await?;
+    }
         tokio::time::sleep(Duration::from_secs(1)).await;
 
+    for group in scene_file.groups {
+        let topic = group.zigbee_topic_set();
         let mut used_scene_ids = HashSet::new();
         for scene in &group.scenes {
             if let Some(id) = scene.id {

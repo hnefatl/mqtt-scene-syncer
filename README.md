@@ -54,3 +54,7 @@ Unfortunately it looks like reading the scene data off the bulbs requires some c
     $ nix run
     ...
     ```
+
+## Race Condition
+
+Afaict there isn't an easy way to verify the bulbs/groups actually received the messages, just that the broker did. So this uses some sleeping to give bulbs a chance to receive the "clear" message before the "write" messages. But this could race, causing missing scenes.
