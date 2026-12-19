@@ -14,7 +14,7 @@ const SCENES_FILE: &'static str = "scenes.yaml";
 const ARGS: LazyLock<Args> = LazyLock::new(|| match Args::parse_with_file_defaults(ARGS_FILE) {
     Ok(args) => return args,
     Err(e) => {
-        println!("{}", e);
+        error!("{}", e);
         panic!("{}", e);
     }
 });
