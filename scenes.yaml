@@ -26,7 +26,7 @@ group:
           y: 0.366
       - name: bright_slow
         brightness: 254
-        transition: 20
+        transition: 30
         color:
           x: 0.445
           y: 0.4067
